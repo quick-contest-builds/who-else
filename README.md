@@ -27,7 +27,7 @@ Marks get corrected for the students who ask. Not everyone does.
 - At a large US university, men were **18.6% more likely** than women to have a grade changed in their favour, and men asked more often ([Li and Zafar, NBER 26703](https://www.nber.org/papers/w26703)).
 - A wrong mark is rarely alone. In 2,273 real answers marked by two people, when one mark was at least a point too low by the second marker's view, someone else with the same mark or lower was too, **98 times in 100**.
 
-A fair teacher would read the whole pile again. With 120 answers and a free period, most can't.
+A fair teacher would read the whole pile again. With 120 answers and one free period, who has the time?
 
 ## How it works
 
