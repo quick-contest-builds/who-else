@@ -50,7 +50,7 @@ We took 12 points from 8 real questions and wrote them down from the question an
 | Match the words of the sentence | 82% | 28% |
 | **Who Else?** | **97%** | **76%** |
 
-The teacher read about 4 answers for nothing each time.
+The teacher read about 4 answers for nothing each time. These points were common ones, so reading stopped after 64 in every 100 answers. The rarer the point, the fewer there are to read.
 
 **Where it falls short.** It needs typed answers, so handwritten papers have to wait. And about 1 time in 4 it still misses someone, so for a big exam it is worth reading past the stop. Next we would like to try it with a few teachers on their own classes.
 

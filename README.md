@@ -60,6 +60,8 @@ Twelve points in 8 real questions were written down from the question and its mo
 | Match the words of the sentence | 82% | 28% | 4 |
 | **Who Else?** | **97%** | **76%** | **4** |
 
+These points were common ones, so the teacher read 64 in every 100 answers before stopping. In the sample class, where the point is rarer, it is 12 of 30.
+
 `npm test` runs the 10 checks, and [`test/README.md`](test/README.md) says how to repeat this table.
 
 **What it can't do yet.** It needs typed answers, so handwritten papers have to wait. And about 1 time in 4 it still misses someone, so for a big exam keep reading past the stop.
