@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who Else?</title>
+<meta name="description" content="One student asked about a mark. Who Else? finds the others who made the same point and never asked.">
+<meta name="theme-color" content="#23423a">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="name" href="./" aria-label="Who Else?, start again"><span class="hand">Who else?</span></a>
+  <button id="own" class="quiet">Use my class</button>
+</header>
+
+<main>
+  <section class="intro">
+    <h1>One student asked about a mark.<br>Who else deserved it?</h1>
+    <p>When you put one mark right, this finds everyone else who made the same point and never asked. You read each one and decide.</p>
+  </section>
+
+  <div class="desk" id="desk" data-step="set">
+    <aside class="left">
+      <p class="tag" id="askedTag">Meera asked</p>
+      <article class="sheet" id="askedSheet"></article>
+      <div class="note" id="pointNote" hidden><b>The point</b><span id="pointText"></span></div>
+    </aside>
+
+    <section class="stage" aria-live="polite">
+      <form id="set">
+        <label id="qLabel" hidden>Question<select id="question"></select></label>
+        <p class="ask" id="qTitle"></p>
+        <label>Who asked?<select id="who"></select></label>
+        <fieldset class="marks"><legend>Their mark</legend>
+          <span class="was" id="was">1</span><span aria-hidden="true">to</span>
+          <span class="stepper"><button type="button" id="less" aria-label="Lower the new mark">&minus;</button><output id="to">2</output><button type="button" id="more" aria-label="Raise the new mark">+</button></span>
+          <span class="of" id="of">out of 3</span>
+        </fieldset>
+        <label>What did they get right? <small>One plain sentence, in your own words.</small><textarea id="point" rows="2" maxlength="300" required></textarea></label>
+        <button class="go" id="find">Find who else</button>
+        <p class="small" id="setNote">An invented class of 36, so you can try it now.</p>
+        <p class="wait" id="wait" hidden><span id="waitText"></span><progress id="bar" max="1" value="0"></progress></p>
+      </form>
+
+      <div id="read" hidden>
+        <div class="row"><p class="tag" id="nowTag"></p><button class="quiet" id="undo">Undo</button></div>
+        <article class="sheet big" id="nowSheet"></article>
+        <p class="q">Does it make the same point?</p>
+        <div class="choices">
+          <button data-say="same"><b>Yes</b><span id="yesText">mark goes up by 1</span><kbd>1</kbd></button>
+          <button data-say="had"><b>Yes, already counted</b><span>mark stays</span><kbd>2</kbd></button>
+          <button data-say="no"><b>No</b><span>mark stays</span><kbd>3</kbd></button>
+        </div>
+        <div class="stop" id="stop" hidden><p id="stopText"></p><button class="go" id="finish">Show who else</button></div>
+        <button class="quiet" id="finishEarly">Finish here</button>
+      </div>
+
+      <div id="done" hidden>
+        <h2 id="doneHead" tabindex="-1"></h2>
+        <p id="doneSub"></p>
+        <ol id="list"></ol>
+        <div class="acts"><button class="go" id="save">Download the new marks</button><button id="copy">Copy a note for each student</button><button class="quiet" id="back">Read more answers</button><button class="quiet" id="again">Another mark</button></div>
+        <p class="small" id="said" role="status"></p>
+      </div>
+    </section>
+  </div>
+
+  <div class="classbar" id="classbar" hidden>
+    <div class="dots" id="dots" role="img"></div>
+    <p class="key" id="key"></p>
+  </div>
+
+  <section class="why">
+    <h2>Why this is needed</h2>
+    <div class="cols">
+      <p><b>Asking pays, and not everyone asks.</b> At a large US university, men were 18.6% more likely than women to have a grade changed in their favour, and men asked more often. <a href="https://www.nber.org/papers/w26703">Li and Zafar, NBER 26703</a></p>
+      <p><b>A wrong mark is rarely alone.</b> In real answers marked by two people, when one mark was at least a point too low by the second marker's view, someone else with the same mark or lower was too, 98 times in 100.</p>
+      <p><b>Searching for a word misses people.</b> Students say one thing in many ways. Looking for a key word found 53 in 100 of the others who made a point. This found 97.</p>
+    </div>
+    <details><summary>How it was tested</summary>
+      <p>2,273 real answers to computer science questions, collected by Mohler, Bunescu and Mihalcea, each marked by two people. For the third number, 12 points in 8 questions were written down from the question and its model answer alone. Then the AI assistant that helped build this read and labelled every answer, and only then was the search run. Each student who made a point took a turn as the one who asked. The reader stopped after three answers in a row that didn't make the point, and read about 4 answers for nothing.</p>
+      <p>It isn't perfect. For 1 in 4 of those turns, at least one student was still missed. When it matters most, keep reading.</p>
+    </details>
+    <details><summary>What the AI does, and what it can't do</summary>
+      <p>A small language model turns each answer, and each clause in it, into numbers that stand for its meaning. It only chooses which answer you read next, and it learns from each yes and no. It never sees the marks and never sets one.</p>
+      <p>It runs inside this page. The answers aren't sent anywhere or saved. It needs typed answers, such as a Google Forms quiz.</p>
+    </details>
+  </section>
+</main>
+
+<dialog id="paste">
+  <form method="dialog"><button class="quiet x" aria-label="Close">Close</button></form>
+  <h2>Use your own class</h2>
+  <p>Copy three columns from a spreadsheet with their headings: <b>Name</b>, <b>Answer</b>, <b>Mark</b>. Or open the file you get from a Google Forms quiz with <b>Responses, Download responses (.csv)</b>.</p>
+  <textarea id="text" rows="8" placeholder="Name&#9;Answer&#9;Mark" aria-label="Paste your class here"></textarea>
+  <div class="acts"><button class="go" id="use">Use this class</button><label class="file">Open a CSV file<input type="file" id="file" accept=".csv,.tsv,.txt,text/csv"></label></div>
+  <p class="bad" id="bad" role="alert"></p>
+  <p class="small">It stays in this tab. Nothing is uploaded.</p>
+</dialog>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
