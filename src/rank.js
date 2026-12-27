@@ -15,6 +15,19 @@ export function clauses(t) {
   return [t, ...p.filter(x => x !== t)];
 }
 
+// Handwriting has no reliable full stops, so a page is cut into every run of one, two or three lines.
+export function runs(lines) {
+  const out = [], who = i => /^\s*(name|roll|class|date)\b/i.test(lines[i]); lines.forEach((_, i) => { for (let n = 1; n < 4 && i + n <= lines.length && !who(i + n - 1); n++) { const t = lines.slice(i, i + n).join(' ').trim(); if (t.split(/\s+/).length >= 2) out.push({ t, from: i, n }); } });
+  return out.length ? out : [{ t: lines.join(' '), from: 0, n: lines.length }];
+}
+// One slip in a word of 5 letters, two in 8: enough for a misread letter, too little to turn one word into another
+export function near(a, b) {
+  if (a === b) return true; const L = Math.min(a.length, b.length), most = L >= 8 ? 2 : L >= 5 ? 1 : 0; if (!most || Math.abs(a.length - b.length) > most) return false;
+  let p = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const q = [i]; let lo = i; for (let j = 1; j <= b.length; j++) { q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1])); if (q[j] < lo) lo = q[j]; } if (lo > most) return false; p = q; }
+  return p[b.length] <= most;
+}
+
 // WordPiece, as the language model expects it.
 export function makeTokenizer(vocabText) {
   const list = vocabText.split('\n'), id = new Map(list.map((w, i) => [w, i]));
@@ -61,27 +74,27 @@ const dot = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] 
 
 // answers: strings. vectors: null (words only) or { point, clause: [[...], ...] }.
 export class Finder {
-  constructor(answers, point, asked, vectors = null) {
-    this.parts = answers.map(clauses); this.bag = answers.map(wordsOf); this.point = wordsOf(point);
+  // parts: the pieces of each answer, if they aren't clauses. loose: words may hold a misread letter.
+  constructor(answers, point, asked, vectors = null, { parts, loose = false } = {}) {
+    this.parts = parts ?? answers.map(clauses); this.bag = answers.map(wordsOf); this.point = wordsOf(point);
+    if (loose) { const fix = b => new Set([...b].flatMap(w => { const p = [...this.point].filter(x => near(w, x)); return p.length ? p : [w]; })); this.bag = this.bag.map(fix); this.fix = fix; }
     this.v = vectors; this.yes = []; this.no = [];
     const n = answers.length, df = new Map();
     for (const w of new Set([...this.point, ...this.bag.flatMap(b => [...b])])) df.set(w, Math.log((n + 1) / (this.bag.filter(b => b.has(w)).length + .5)));
     this.idf = df; this.total = [...this.point].reduce((s, w) => s + df.get(w), 0) || 1;
     if (asked != null) this.yes.push(this.bestPart(asked));
   }
-  // the clause that comes closest to the point
-  bestPart(i) {
+  // which piece comes closest to the point
+  at(i) {
     let b = 0, s = -9;
     this.parts[i].forEach((p, k) => {
-      const x = this.v ? dot(this.v.clause[i][k], this.v.point) : this.share(wordsOf(p)) - p.length * 1e-5;
+      if (this.v && !this.v.clause[i][k]) return; const x = this.v ? dot(this.v.clause[i][k], this.v.point) : this.share(this.fix ? this.fix(wordsOf(p)) : wordsOf(p)) - p.length * 1e-5;
       if (x > s) { s = x; b = k; }
     });
-    return this.v ? this.v.clause[i][b] : b;
+    return b;
   }
-  bestText(i) {
-    if (!this.v) return this.parts[i][this.bestPart(i)];
-    return this.parts[i][this.v.clause[i].indexOf(this.bestPart(i))];
-  }
+  bestPart(i) { return this.v ? this.v.clause[i][this.at(i)] : this.at(i); }
+  bestText(i) { return this.parts[i][this.at(i)]; }
   share(bag) { let s = 0; for (const w of this.point) if (bag.has(w)) s += this.idf.get(w); return s / this.total; }
   score(i) {
     const w = this.share(this.bag[i]); if (!this.v) return w;

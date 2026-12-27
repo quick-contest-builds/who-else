@@ -6,3 +6,10 @@ all-MiniLM-L6-v2 (model/reader.onnx, model/words.txt), https://huggingface.co/se
 Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0. Changed here: weights stored as 8-bit numbers.
 
 Figtree and Kalam (fonts/), SIL Open Font License 1.1, https://openfontlicense.org
+
+PDF.js 5.5.207 (pdf.min.mjs, pdf.worker.min.mjs), https://github.com/mozilla/pdf.js, Apache License 2.0. Its picture decoders in pdfwasm/ come from OpenJPEG (BSD 2-Clause), PDFium's JBIG2 (BSD 3-Clause) and qcms (MIT); their licences are in pdfwasm/.
+
+PP-OCRv6 small (model/lines.onnx, model/letters.onnx, model/letters.txt), by the PaddleOCR authors, taken from RapidOCR 3.10.1, https://github.com/RapidAI/RapidOCR
+Apache License 2.0. Changed here: the letter model keeps only the Latin letters, digits and signs, and both are stored as 16-bit numbers.
+
+The sample papers in sample/ were drawn for this project with handwriting fonts from Google Fonts (OFL 1.1 and Apache 2.0).

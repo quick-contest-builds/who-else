@@ -23,7 +23,7 @@ export function mark(s) {
 const NAME = /^(full |student |first )?names?$|student|username|e-?mail|roll|reg(ister|istration)?\b.*(no|number)|^id$/i;
 const MARK = /mark|score|points?|grade/i, MAX = /^(max|out of|total marks|full marks)/i;
 
-// -> { questions: [{ title, max, rows: [{ name, answer, mark }] }], skipped } or { error }
+// -> { questions: [{ title, max, known, rows: [{ name, answer, mark, line }], count }], skipped } or { error }
 export function readClass(text) {
   const g = grid(text); if (g.length < 2) return { error: 'There is only one row here. Copy the whole table, with its headings.' };
   const head = g[0], body = g.slice(1), col = c => body.map(r => r[c] ?? '');
@@ -41,10 +41,10 @@ export function readClass(text) {
   const mx = head.findIndex(h => MAX.test(h)); let skipped = 0;
   const questions = pairs.map(([title, a, s]) => {
     const rows = [], tops = [];
-    body.forEach((r, i) => { const m = mark(r[s]), x = (r[a] ?? '').trim(); if (!m) { skipped++; return; } if (m.max) tops.push(m.max); rows.push({ name: (name >= 0 && r[name]) || `Student ${i + 1}`, answer: x, mark: m.mark }); });
+    body.forEach((r, i) => { const m = mark(r[s]), x = (r[a] ?? '').trim(); if (!m) { skipped++; return; } if (m.max) tops.push(m.max); rows.push({ name: (name >= 0 && r[name]) || `Student ${i + 1}`, answer: x, mark: m.mark, line: i }); });
     const given = mx >= 0 ? mark(body[0][mx])?.mark : null;
-    return { title, max: given || (tops.length ? Math.max(...tops) : Math.max(...rows.map(r => r.mark), 1)), rows };
+    return { title, max: given || (tops.length ? Math.max(...tops) : Math.max(...rows.map(r => r.mark), 1)), known: !!(given || tops.length), rows, count: body.length, fixes: [] };
   }).filter(q => q.rows.filter(r => r.answer.split(/\s+/).length >= 3).length >= 3);
-  return questions.length ? { questions, skipped } : { error: 'These answers are too short to compare. This works on answers of a few words or more.' };
+  return questions.length ? { kind: 'typed', questions, skipped } : { error: 'These answers are too short to compare. This works on answers of a few words or more.' };
 }
 export const csv = rows => rows.map(r => r.map(v => { v = String(v); if (/^[=+\-@\t]/.test(v) && !/^-?\d+(\.\d+)?$/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(',')).join('\r\n');
