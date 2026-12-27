@@ -27,7 +27,7 @@ function photo(box, r, part, { plus = null, all = false } = {}) {
     x = Math.max(0, l - .02); w = Math.min(1, rr + .02) - x; y = Math.max(0, t - tall * 1.3); h = Math.min(1, b + tall * 1.3) - y;
   }
   else if (!all && p.lines.length) {                       // too hard to read: show everything that was written
-    const every = p.lines.flat(), tall = every.map(b => b[3]).sort((a, b) => a - b)[every.length >> 1]; x = Math.max(0, Math.min(...every.map(b => b[0] - b[2] / 2)) - .03); w = Math.min(1, Math.max(...every.map(b => b[0] + b[2] / 2)) + .06) - x; y = Math.max(0, Math.min(...every.map(b => b[1])) - tall * 1.6); h = Math.min(1, Math.max(...every.map(b => b[1])) + tall * 2.4) - y;
+    const every = p.lines.flat(), tall = every.map(b => b[3]).sort((a, b) => a - b)[every.length >> 1]; x = Math.max(0, Math.min(...every.map(b => b[0] - b[2] / 2)) - .03); w = Math.min(1, Math.max(...every.map(b => b[0] + b[2] / 2)) + .06) - x; if (w < .8) { x = Math.min(x, .2); w = .8; } y = Math.max(0, Math.min(...every.map(b => b[1])) - tall * 1.6); h = Math.min(1, Math.max(...every.map(b => b[1])) + tall * 2.4) - y;
   }
   box.style.aspectRatio = `${(w * p.w).toFixed(1)} / ${(h * p.h).toFixed(1)}`; const i = el('img'); i.src = url(p); i.alt = 'A student\'s handwritten answer'; i.style.cssText = `width:${100 / w}%;left:${-x / w * 100}%;top:${-y / h * 100}%`; box.append(i);
   for (const [bx, by, bw, bh, a] of L) { const d = el('i', 'lit'); d.style.cssText = `left:${(bx - bw / 2 - x) / w * 100}%;top:${(by - bh / 2 - y) / h * 100}%;width:${bw / w * 100}%;height:${bh / h * 100}%;transform:rotate(${a}rad)`; box.append(d); }

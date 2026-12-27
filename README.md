@@ -1,24 +1,25 @@
-<p align="center"><img src="docs/social.png" alt="Who Else? One student asked about a mark. Seven more deserved it too." width="100%"></p>
+<p align="center"><img src="docs/social.png" alt="One student asked about a mark. Who else deserved it?" width="100%"></p>
 
 <h1 align="center">Who Else?</h1>
 
-<p align="center"><b>One student asks about a mark, and the teacher puts it right.<br>Who Else? finds everyone who made the same point and never asked.</b></p>
+<p align="center"><b>One student asks about a mark, and the teacher puts it right.<br>Who Else? finds everyone who wrote the same thing and never asked, even in handwriting.</b></p>
 
 <p align="center"><a href="https://quick-contest-builds.github.io/who-else/"><b>Open the app</b></a> &nbsp;·&nbsp; <a href="docs/demo.mp4"><b>Watch the video</b></a> &nbsp;·&nbsp; <a href="#does-it-work"><b>See the test</b></a></p>
 
-- **It finds 97 of every 100 classmates who made the point.** Searching for a key word finds 53.
-- **The teacher decides every mark.** The AI only chooses which answer to read next.
-- **Student work never leaves the page.** The AI runs in the browser, with no account and no key.
+- **It reads real papers.** Photos from a phone or a scanned PDF, as well as typed answers.
+- **Nobody is skipped.** The closest answers come first, then everyone left at a glance. Papers it can't read well come up first, so untidy writing costs no one a mark.
+- **The teacher decides every mark.** The AI only chooses what to show next.
+- **Nothing is uploaded.** The AI runs inside the page, with no account and no key.
 
-![A teacher reads one answer after another, says yes or no, and the names appear at the end](docs/demo.gif)
+![A teacher says yes or no to each handwritten answer, glances at the rest, and gets the list](docs/demo.gif)
 
 ## Try it in 30 seconds
 
-1. Open the app. A sample class of 36 is already there. Meera asked why "the ship is hollow and full of air" got 1 out of 3, and her mark went up to 2.
-2. Press **Find who else**. The first time, it fetches the reader (38 MB).
-3. Say **Yes** or **No** to each answer. "Like a bowl, there is nothing in the middle" is the same point, with none of the same words.
+1. Open the app. A made-up class of 36 is already there, on handwritten papers. Meera asked why "the ship is hollow and full of air" got 1 out of 3.
+2. Press **Find who else**. For this class it starts straight away.
+3. Say **Yes** or **No** to each answer, then press **Glance at the other 24**. Caio's writing was too hard to read, and Kiran wrote "like a bowl, there is nothing in the middle". Both deserve the mark.
 
-Then press **Use my class** and paste your own: a spreadsheet, a CSV, or a Google Forms quiz download as it is.
+Then press **Use my class** and add your own papers.
 
 ## The problem
 
@@ -27,55 +28,56 @@ Marks get corrected for the students who ask. Not everyone does.
 - At a large US university, men were **18.6% more likely** than women to have a grade changed in their favour, and men asked more often ([Li and Zafar, NBER 26703](https://www.nber.org/papers/w26703)).
 - A wrong mark is rarely alone. In 2,273 real answers marked by two people, when one mark was at least a point too low by the second marker's view, someone else with the same mark or lower was too, **98 times in 100**.
 
-A fair teacher would read the whole pile again. With 120 answers and one free period, who has the time?
+A teacher who wants to be fair would read everyone's answer again. But students ask after they get their papers back, and by then the other papers have gone home.
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    A["The teacher corrects<br/>one mark and writes<br/>the point in a sentence"] --> B["A language model turns<br/>every answer, and every<br/>clause in it, into meaning"]
-    B --> C["The closest answer<br/>comes up next,<br/>name hidden"]
+    P["Photos or a scan,<br/>before the papers<br/>go back"] --> R["The page reads<br/>the handwriting"]
+    A["Later, one student asks.<br/>The teacher writes the<br/>point in a sentence"] --> C
+    R --> C["The closest answers<br/>come up, with the lines<br/>that matter lit"]
     C --> D{"Same<br/>point?"}
-    D -- yes --> E["Mark goes up<br/>by the same amount"]
+    D -- yes --> E["Mark goes up"]
     D -- no --> F["Mark stays"]
-    E --> C
-    F --> C
+    E --> G["Everyone left,<br/>at a glance"]
+    F --> G
 ```
 
-- **It reads clauses, not only whole answers.** A right point can sit in the middle of a wrong answer.
-- **It learns as you go.** Each yes and no changes what comes next.
-- **It says when to stop.** After three answers in a row that don't make the point, it tells you how many are left unread.
-- **It can't make things worse.** Marks never go down and never pass the maximum. "Yes, already counted" stops a point being paid twice. Undo takes back any step.
-- **It hides names** until the end.
+- **The teacher always sees the real handwriting.** The reading only decides the order, so a misread word can't cost anyone a mark.
+- **It knows what it can't read.** Those papers are never ranked low and forgotten. They go to the front of the glance.
+- **It compares meaning.** "Like a bowl" and "full of air" are the same point with none of the same words.
+- **Corrections add up.** The next student who asks starts from the marks as they are now, and any correction can be taken back.
+- **It can't make things worse.** Marks never go down. With typed answers they never pass the full mark.
+- **It keeps the class for next time**, on that device only, until you delete it.
 
-At the end you get the new marks as a spreadsheet, and a short note for each student whose mark changed.
+At the end you copy the new marks, in the order of your own sheet, and a short note for each student.
 
 ## Does it work?
 
-Twelve points in 8 real questions were written down from the question and its model answer alone. Then every answer was read and labelled by the AI assistant that helped build this, and only then was the search run. Each student who made a point took a turn as the one who asked, and reading stopped after three in a row that didn't fit.
+Twelve points in 8 real questions were written down from the question and its model answer. Then every answer was read and labelled by the AI assistant that helped build this, and only then was the search run. Each student who made a point took a turn as the one who asked, and reading stopped after three answers in a row that didn't fit.
 
-| | Others found | Nobody missed | Answers read for nothing |
-|---|---|---|---|
-| Search for one key word | 53% | 17% of the time | under 1 |
-| Match the words of the sentence | 82% | 28% | 4 |
-| **Who Else?** | **97%** | **76%** | **4** |
+| Before the final glance | Others found |
+|---|---|
+| Search for one key word (typed) | 53% |
+| **Who Else?, handwritten pages** | **91%** |
+| **Who Else?, typed answers** | **97%** |
 
-These points were common ones, so the teacher read 64 in every 100 answers before stopping. In the sample class, where the point is rarer, it is 12 of 30.
+The glance is for the rest. `npm test` runs 20 checks, and [`test/README.md`](test/README.md) says how to repeat this table.
 
-`npm test` runs the 10 checks, and [`test/README.md`](test/README.md) says how to repeat this table.
-
-**What it can't do yet.** It needs typed answers, so handwritten papers have to wait. And about 1 time in 4 it still misses someone, so for a big exam keep reading past the stop.
+**Where it can still improve.** The handwriting in this test was drawn by computer in 30 styles, as tilted, shaded photos. Real writing is harder: on two real pages it misread about 1 word in 8 on one and 3 in 10 on the other. So the messier the class, the more the glance has to do. It reads English for now.
 
 ## What's inside
 
 | Part | Where |
 |---|---|
+| Reading handwriting: finds the lines, then the words | [`src/hand.js`](src/hand.js) |
 | Search: words, meaning, and learning from yes and no | [`src/rank.js`](src/rank.js) |
 | The rules for marks | [`src/case.js`](src/case.js) |
-| Reading spreadsheets and Google Forms downloads | [`src/read.js`](src/read.js) |
+| Photos, PDFs, spreadsheets and Google Forms downloads | [`src/photos.js`](src/photos.js), [`src/read.js`](src/read.js) |
 | The page | [`src/app.js`](src/app.js), [`index.html`](index.html), [`style.css`](style.css) |
 
-No build step and no server: open the folder with any static web server. The model is [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) (Apache 2.0), shrunk to 23 MB and run by [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) (MIT). The fonts are Figtree and Kalam (OFL).
+No build step and no server: open the folder with any static web server. For your own papers it fetches 49 MB once: [PP-OCRv6 small](https://github.com/PaddlePaddle/PaddleOCR), cut down here from 31 MB to 11 MB, and [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), both run by [ONNX Runtime Web](https://github.com/microsoft/onnxruntime). All licences are in [`vendor/LICENSES.txt`](vendor/LICENSES.txt).
 
 ## How it was made
 

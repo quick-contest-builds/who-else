@@ -17,7 +17,7 @@ export function clauses(t) {
 
 // Handwriting has no reliable full stops, so a page is cut into every run of one, two or three lines.
 export function runs(lines) {
-  const out = [], who = i => /^\s*(name|roll|class|date)\b/i.test(lines[i]); lines.forEach((_, i) => { for (let n = 1; n < 4 && i + n <= lines.length && !who(i + n - 1); n++) { const t = lines.slice(i, i + n).join(' ').trim(); if (t.split(/\s+/).length >= 2) out.push({ t, from: i, n }); } });
+  const out = [], who = i => /^\s*(name|roll( no)?|class|date)\s*[:.]/i.test(lines[i]); lines.forEach((_, i) => { for (let n = 1; n < 4 && i + n <= lines.length && !who(i + n - 1); n++) { const t = lines.slice(i, i + n).join(' ').trim(); if (t.split(/\s+/).length >= 2) out.push({ t, from: i, n }); } });
   return out.length ? out : [{ t: lines.join(' '), from: 0, n: lines.length }];
 }
 // One slip in a word of 5 letters, two in 8: enough for a misread letter, too little to turn one word into another
