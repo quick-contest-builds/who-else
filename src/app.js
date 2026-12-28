@@ -184,10 +184,15 @@ function state() {
 let big = null; const shift = (p, by) => { const i = pile.indexOf(p), j = i + by; if (j < 0 || j >= pile.length) return; [pile[i], pile[j]] = [pile[j], pile[i]]; thumbs(); state(); };
 $('flip').onclick = () => { pile.reverse(); thumbs(); state(); };
 function thumbs() {
-  const N = names($('names').value), k = each(); $('flip').hidden = pile.length < 2;
+  const N = names($('names').value), k = each(); $('flip').hidden = pile.length < 2; $('lend').hidden = pile.length > 0;
   $('thumbs').replaceChildren(...pile.map((p, i) => { const f = el('figure', (p.vec ? '' : 'wait') + (p === big ? ' open' : '')), o = el('button', 'see'), m = el('img'), x = el('button', 'cut', '\u00d7'); m.src = p === big || !p.small ? url(p) : p.smallUrl ??= URL.createObjectURL(p.small); m.alt = ''; o.type = 'button'; o.setAttribute('aria-label', `${p === big ? 'Close' : 'Look at'} page ${i + 1}`); o.onclick = () => { big = p === big ? null : p; thumbs(); }; o.append(m); x.type = 'button'; x.setAttribute('aria-label', `Remove page ${i + 1}`); x.onclick = () => { pile = pile.filter(y => y !== p); waiting = waiting.filter(y => y !== p); thumbs(); state(); }; f.append(o, el('figcaption', '', (N[Math.floor(i / k)]?.name || `Paper ${Math.floor(i / k) + 1}`) + (k > 1 ? `, page ${i % k + 1}` : '')), x); if (p === big) { const r = el('p', 'moves'); for (const [t, by, no] of [['Move earlier', -1, !i], ['Move later', 1, i === pile.length - 1]]) { const b = el('button', 'quiet', t); b.type = 'button'; b.disabled = no; b.onclick = () => shift(p, by); r.append(b); } f.append(r); } return f; }));
 }
 $('photos').onchange = e => { const f = [...e.target.files]; e.target.value = ''; add(f); };
+$('lend').onclick = async () => {
+  $('lend').hidden = true;
+  try { add(await Promise.all([1, 5, 8, 12, 17, 21, 28, 30].map(async n => { const f = String(n).padStart(2, '0') + '.jpg', r = await fetch(`sample/${f}`); if (!r.ok) throw new Error(f); return new File([await r.blob()], f, { type: 'image/jpeg' }); }))); $('title').value ||= 'A steel nail sinks, but a steel ship floats. Why?'; }
+  catch (e) { console.warn(e); $('lend').hidden = false; $('bad').textContent = "The sample photos didn't load. Check your connection and try again."; }
+};
 $('drop').ondragover = e => { e.preventDefault(); $('drop').classList.add('over'); }; $('drop').ondragleave = () => $('drop').classList.remove('over'); $('drop').ondrop = e => { e.preventDefault(); $('drop').classList.remove('over'); add(e.dataTransfer.files); };
 $('each').onchange = $('names').oninput = () => { thumbs(); state(); };
 const today = () => new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'short' });

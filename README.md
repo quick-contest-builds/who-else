@@ -19,7 +19,7 @@
 2. Press **Find who else**. For this class it starts straight away.
 3. Say **Yes** or **No** to each answer, then press **Glance at the other 24**. Caio's writing was too hard to read, and Kiran wrote "like a bowl, there is nothing in the middle". Both deserve the mark.
 
-Then press **Use my class** and add your own papers.
+Then press **Use my class** and add your own papers. No papers to hand? The same window has 8 sample photos, so you can watch it read handwriting from scratch.
 
 ## The problem
 

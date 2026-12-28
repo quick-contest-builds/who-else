@@ -1,7 +1,7 @@
 @font-face{font-family:Kalam;src:url(fonts/kalam-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Kalam;src:url(fonts/kalam-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:Figtree;src:url(fonts/figtree-latin-wght-normal.woff2) format("woff2");font-weight:300 900;font-display:swap}
-:root{--desk:#23423a;--desk2:#1b352e;--paper:#fffdf6;--line:#cfe0ee;--ink:#20304a;--red:#c93324;--cream:#f5f0e2;--soft:#c9d8cf;--sun:#f4c95d;color-scheme:light}
+:root{--desk:#23423a;--desk2:#1b352e;--paper:#fffdf6;--line:#cfe0ee;--ink:#20304a;--red:#c93324;--cream:#f5f0e2;--soft:#c9d8cf;--sun:#f4c95d;color-scheme:light;scrollbar-color:#8fae9f var(--desk2)}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--desk);color:var(--cream);font:400 17px/1.5 Figtree,system-ui,sans-serif;-webkit-text-size-adjust:100%}
