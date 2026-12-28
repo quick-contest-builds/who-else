@@ -9,29 +9,33 @@ const shrink = (src, w, h, turn = 0) => {
 };
 let pdf; const pdfjs = () => pdf ??= import(new URL('../vendor/pdf.min.mjs', import.meta.url).href).then(m => { m.GlobalWorkerOptions.workerSrc = new URL('../vendor/pdf.worker.min.mjs', import.meta.url).href; return m; });
 
+const small = c => { const k = Math.min(1, 300 / c.width), s = canvas(Math.round(c.width * k), Math.round(c.height * k)); s.getContext('2d').drawImage(c, 0, 0, s.width, s.height); return blobOf(s); };
+const page = async c => ({ blob: await blobOf(c), small: await small(c), w: c.width, h: c.height });
+
 // files -> pages, one at a time, in the order of their names (a phone names photos in the order they were taken)
 export async function* pages(files, bad) {
   for (const f of [...files].sort((a, b) => natural.compare(a.name, b.name))) {
     try {
       if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) {
         const doc = await (await pdfjs()).getDocument({ data: new Uint8Array(await f.arrayBuffer()), isEvalSupported: false, wasmUrl: new URL('../vendor/pdfwasm/', import.meta.url).href }).promise;
-        for (let n = 1; n <= doc.numPages; n++) { const p = await doc.getPage(n), v = p.getViewport({ scale: 1 }), s = p.getViewport({ scale: LONG / Math.max(v.width, v.height) }), c = canvas(Math.round(s.width), Math.round(s.height)); await p.render({ canvasContext: c.getContext('2d'), viewport: s, canvas: c }).promise; yield { blob: await blobOf(c), w: c.width, h: c.height }; p.cleanup(); }
-      } else { const i = await createImageBitmap(f, { imageOrientation: 'from-image' }), c = shrink(i, i.width, i.height); i.close?.(); yield { blob: await blobOf(c), w: c.width, h: c.height }; }
+        for (let n = 1; n <= doc.numPages; n++) { const p = await doc.getPage(n), v = p.getViewport({ scale: 1 }), s = p.getViewport({ scale: LONG / Math.max(v.width, v.height) }), c = canvas(Math.round(s.width), Math.round(s.height)); await p.render({ canvasContext: c.getContext('2d'), viewport: s, canvas: c }).promise; yield await page(c); p.cleanup(); }
+      } else { const i = await createImageBitmap(f, { imageOrientation: 'from-image' }), c = shrink(i, i.width, i.height); i.close?.(); yield await page(c); }
     } catch (e) { console.warn(f.name, e); bad(f.name); }
   }
 }
 // Reads one page and turns it upright if it was photographed on its side
 export async function readOne(p) {
-  const r = await run('page', { image: await createImageBitmap(p.blob), w: p.w, h: p.h }, helpers());
+  const go = async () => run('page', { image: await createImageBitmap(p.blob), w: p.w, h: p.h }, helpers());
+  const r = await go().catch(e => { if (!e.worker) throw e; return go(); });            // a helper stopped: read this page here instead
   if (r.turn) {
-    const i = await createImageBitmap(p.blob), c = shrink(i, p.w, p.h, r.turn); p.blob = await blobOf(c); p.w = c.width; p.h = c.height;
+    const i = await createImageBitmap(p.blob), c = shrink(i, p.w, p.h, r.turn); p.blob = await blobOf(c); p.small = await small(c); p.smallUrl = null; p.w = c.width; p.h = c.height;
   }
   return Object.assign(p, { lines: r.lines, parts: r.parts, vec: r.vec, sure: r.sure });
 }
 const HARD = .88, letters = p => p.lines.reduce((s, l) => s + l.text.length, 0);
 export const isHard = pages => pages.every(p => letters(p) < 12) || pages.some(p => letters(p) >= 12 && p.sure < HARD);
-// "Asha", "Asha, 31" or "Asha<tab>31" -> { name, total }
-export function names(text) { return text.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const m = l.match(/^(.*?)[\t,;]\s*(\d+(?:\.\d+)?)$/); return m ? { name: m[1].trim(), total: +m[2] } : { name: l, total: null }; }); }
+// "Asha", "Asha, 31", "Asha, 31/40" or "Asha<tab>31" -> { name, total }
+export function names(text) { return text.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const m = l.match(/^(.*?)[\t,;]\s*(\d+(?:\.\d+)?)(?:\s*\/\s*\d+(?:\.\d+)?)?$/); return m ? { name: m[1].trim(), total: +m[2] } : { name: l, total: null }; }); }
 export function papers(list, each, who = [], title = '') {
   const rows = [];
   for (let k = 0; k < list.length; k += each) {

@@ -19,8 +19,9 @@ function typed(box, text, was, now, max, lit) {
   const p = el('div'), k = lit && lit.length < text.length ? text.indexOf(lit) : -1; if (k < 0) p.textContent = text; else p.append(text.slice(0, k), el('mark', '', lit), text.slice(k + lit.length)); box.append(m, p);
 }
 // part: which run of lines to light up. all: show the whole page.
-function photo(box, r, part, { plus = null, all = false } = {}) {
-  const at = r.parts[part], p = r.pics[at?.page || 0], L = at ? p.lines.slice(at.from, at.from + at.n).flat() : []; box.replaceChildren(); box.className = 'photo' + (all ? ' all' : '');
+function photo(box, r, part, { plus = null, all = false, page = null } = {}) {
+  const at = r.parts[part]; if (page == null && r.pics.length > 1 && (all || !at)) { box.className = 'pages'; box.style.aspectRatio = ''; box.replaceChildren(...r.pics.map((_, k) => { const d = el('div'); photo(d, r, part, { all, page: k, plus: k ? null : plus }); return d; })); return; }
+  const n = page ?? at?.page ?? 0, p = r.pics[n], L = at && (at.page || 0) === n ? p.lines.slice(at.from, at.from + at.n).flat() : []; box.replaceChildren(); box.className = 'photo' + (all ? ' all' : '');
   let x = 0, y = 0, w = 1, h = 1;
   if (!all && L.length) {
     const every = p.lines.flat(), tall = L.reduce((s, b) => s + b[3], 0) / L.length, l = Math.min(...every.map(b => b[0] - b[2] / 2)), rr = Math.max(...every.map(b => b[0] + b[2] / 2)), t = Math.min(...L.map(b => b[1] - b[3] / 2)), b = Math.max(...L.map(b => b[1] + b[3] / 2));
@@ -29,7 +30,7 @@ function photo(box, r, part, { plus = null, all = false } = {}) {
   else if (!all && p.lines.length) {                       // too hard to read: show everything that was written
     const every = p.lines.flat(), tall = every.map(b => b[3]).sort((a, b) => a - b)[every.length >> 1]; x = Math.max(0, Math.min(...every.map(b => b[0] - b[2] / 2)) - .03); w = Math.min(1, Math.max(...every.map(b => b[0] + b[2] / 2)) + .06) - x; if (w < .8) { x = Math.min(x, .2); w = .8; } y = Math.max(0, Math.min(...every.map(b => b[1])) - tall * 1.6); h = Math.min(1, Math.max(...every.map(b => b[1])) + tall * 2.4) - y;
   }
-  box.style.aspectRatio = `${(w * p.w).toFixed(1)} / ${(h * p.h).toFixed(1)}`; const i = el('img'); i.src = url(p); i.alt = 'A student\'s handwritten answer'; i.style.cssText = `width:${100 / w}%;left:${-x / w * 100}%;top:${-y / h * 100}%`; box.append(i);
+  box.style.aspectRatio = `${(w * p.w).toFixed(1)} / ${(h * p.h).toFixed(1)}`; const i = el('img'); i.src = url(p); i.alt = 'A student\'s handwritten answer'; i.decoding = 'async'; i.style.cssText = `width:${100 / w}%;left:${-x / w * 100}%;top:${-y / h * 100}%`; box.append(i);
   for (const [bx, by, bw, bh, a] of L) { const d = el('i', 'lit'); d.style.cssText = `left:${(bx - bw / 2 - x) / w * 100}%;top:${(by - bh / 2 - y) / h * 100}%;width:${bw / w * 100}%;height:${bh / h * 100}%;transform:rotate(${a}rad)`; box.append(d); }
   if (plus) box.append(el('span', 'plus stamp', '+' + n1(plus)));
 }
@@ -62,7 +63,7 @@ function setClass(d, note) {
   if (d.sample) { const k = q.rows.findIndex(r => r.name === ASKED); $('who').value = k; setAsked(k); $('point').value = POINT; }
   $('wait').hidden = true; step('set');
 }
-$('question').onchange = e => { setQuestion(+e.target.value); $('point').value = ''; };
+$('question').onchange = e => { token++; $('wait').hidden = true; setQuestion(+e.target.value); $('point').value = ''; };
 $('who').onchange = e => { setAsked(+e.target.value); $('point').value = ''; };
 
 /* ---- the sample: a made-up class, as papers or typed ---- */
@@ -142,7 +143,7 @@ function finish() {
   $('doneSub').textContent = (c.unseen ? `${many(c.unseen, 'answer')} ${c.unseen === 1 ? "wasn't" : "weren't"} seen.` : 'Everyone in the class has been checked.') + (c.unseen && c.hard.length ? ` ${c.hard.length === 1 ? 'One of them was' : `${c.hard.length} of them were`} too hard for the reader, so only you can check.` : '');
   $('back').hidden = !c.start; $('back').textContent = c.look ? 'Change the ticks' : 'Glance at the rest';
   const item = (i, note) => { const li = el('li'), p = el('p'); p.append(el('b', '', q.rows[i].name + note), el('span', '', change(i))); li.append(p); if (paper()) { const b = el('div'); photo(b, q.rows[i], q.rows[i].hard ? null : bestOf(i)); li.append(b); } else li.append(el('q', '', q.rows[i].parts[bestOf(i) ?? 0].t)); return li; };
-  $('list').replaceChildren(...(who ? [item(asked, ', who asked')] : []), ...up.map(i => item(i, ''))); $('copy').hidden = !up.length; $('marks').textContent = paper() ? 'Copy the list of changes' : 'Copy the new marks'; $('said').textContent = ''; $('doneHead').focus({ preventScroll: true });
+  $('list').replaceChildren(...(who ? [item(asked, ', who asked')] : []), ...up.map(i => item(i, ''))); $('copy').hidden = !up.length; $('marks').textContent = paper() ? 'Copy the list of changes' : 'Copy the new marks'; $('said').textContent = ''; $('byHand').hidden = true; $('doneHead').focus({ preventScroll: true });
   if (innerWidth < 821) desk.scrollIntoView();
 }
 $('again').onclick = () => { token++; c = null; fixAt = -1; delete document.body.dataset.moved; step('set'); $('point').value = ''; setQuestion(data.questions.indexOf(q)); };
@@ -151,7 +152,7 @@ const table = () => paper() ? [['Name', 'Change', ...(q.rows.some(r => r.total !
   : [['Name', 'Answer', 'Old mark', 'New mark', 'Out of', 'Why'], ...q.rows.map((r, i) => [r.name, r.answer, n1(r.mark), n1(markNow(q, i)), n1(q.max), reasons(i)])];
 // typed: one column, in the order of the teacher's own sheet, with a gap wherever a row had no mark. papers: only what changed.
 const toPaste = () => { if (paper()) return q.rows.map((r, i) => [r.name, change(i), i]).filter(x => markNow(q, x[2])).map(x => `${x[0]}\t${x[1]}`).join('\n'); const a = Array(q.count).fill(''); q.rows.forEach((r, i) => { a[r.line] = n1(markNow(q, i)); }); return a.join('\n'); };
-const copy = async (t, ok) => { try { await navigator.clipboard.writeText(t); $('said').textContent = ok; } catch { $('said').textContent = "This browser didn't allow copying."; } };
+const copy = async (t, ok) => { const b = $('byHand'); try { await navigator.clipboard.writeText(t); b.hidden = true; $('said').textContent = ok; } catch { b.value = t; b.hidden = false; b.focus(); b.select(); $('said').textContent = "This browser didn't allow copying. The text is in the box: press Ctrl+C, or hold and choose Copy."; } };
 $('marks').onclick = () => copy(toPaste(), paper() ? 'Copied each student whose mark changed.' : `Copied ${many(q.count, 'mark')}, in the order of your sheet. Click the first cell of a new column there and paste.`);
 $('save').onclick = () => { const a = el('a'), u = URL.createObjectURL(new Blob(['\uFEFF' + csv(table())], { type: 'text/csv' })); a.href = u; a.download = 'new-marks.csv'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 9e3); $('said').textContent = 'Your browser should now save new-marks.csv. If nothing happens, use Copy.'; };
 $('copy').onclick = () => copy(c.raised.map(i => `To ${q.rows[i].name}:\nI looked again at everyone's answers${q.title ? ` to "${q.title}"` : ''}. Yours makes a point that I now accept, so your mark goes up by ${n1(paper() ? c.raise : c.newMark(i) - c.base[i])}. The point: ${$('pointText').textContent}.`).join('\n\n'), `Copied ${many(c.raised.length, 'note')}, one for each student.`);
@@ -169,7 +170,7 @@ async function add(files) {
 function pump() {
   while (active < helpers() && waiting.length) {
     const p = waiting.shift(), t = performance.now(); active++;
-    readOne(p).then(() => { spent.push(performance.now() - t); }, e => { console.warn(e); p.lost = true; Object.assign(p, { lines: [], parts: [], vec: [], sure: 0 }); }).finally(() => { active--; thumbs(); pump(); });
+    readOne(p).then(() => { spent.push(performance.now() - t); }, e => { console.warn(e); p.lost = true; Object.assign(p, { lines: [], parts: [], vec: [], sure: 0 }); if (loaded('page') < 1) $('bad').textContent = "The reader couldn't load. Check your connection, then reload this page and add the photos again."; }).finally(() => { active--; thumbs(); pump(); });
   } state();
 }
 const each = () => +$('each').value, papersNow = () => Math.ceil(pile.length / each());
@@ -180,9 +181,11 @@ function state() {
   $('state').textContent = !all ? '' : left ? `Read ${done} of ${many(all, 'page')}.` + (s ? ` About ${s < 90 ? many(Math.max(5, Math.ceil(s / 5) * 5), 'second') : many(Math.ceil(s / 60), 'minute')} to go.` : '') : all % each() ? `${many(all, 'page')} don't divide into papers of ${each()}. Is one missing?` : `${many(papersNow(), 'paper')} ready.` + (lost ? ` ${many(lost, 'page')} couldn't be read, so you'll be shown ${lost === 1 ? 'it' : 'them'}.` : '');
   const n = names($('names').value).length; $('nameNote').textContent = n && all && n !== papersNow() ? `That is ${many(n, 'name')} for ${many(papersNow(), 'paper')}.` : '';
 }
+let big = null; const shift = (p, by) => { const i = pile.indexOf(p), j = i + by; if (j < 0 || j >= pile.length) return; [pile[i], pile[j]] = [pile[j], pile[i]]; thumbs(); state(); };
+$('flip').onclick = () => { pile.reverse(); thumbs(); state(); };
 function thumbs() {
-  const N = names($('names').value), k = each();
-  $('thumbs').replaceChildren(...pile.map((p, i) => { const f = el('figure', p.vec ? '' : 'wait'), m = el('img'), x = el('button', '', '\u00d7'); m.src = url(p); m.alt = ''; m.loading = 'lazy'; x.type = 'button'; x.setAttribute('aria-label', `Remove page ${i + 1}`); x.onclick = () => { pile = pile.filter(y => y !== p); waiting = waiting.filter(y => y !== p); thumbs(); state(); }; f.append(m, el('figcaption', '', (N[Math.floor(i / k)]?.name || `Paper ${Math.floor(i / k) + 1}`) + (k > 1 ? `, page ${i % k + 1}` : '')), x); return f; }));
+  const N = names($('names').value), k = each(); $('flip').hidden = pile.length < 2;
+  $('thumbs').replaceChildren(...pile.map((p, i) => { const f = el('figure', (p.vec ? '' : 'wait') + (p === big ? ' open' : '')), o = el('button', 'see'), m = el('img'), x = el('button', 'cut', '\u00d7'); m.src = p === big || !p.small ? url(p) : p.smallUrl ??= URL.createObjectURL(p.small); m.alt = ''; o.type = 'button'; o.setAttribute('aria-label', `${p === big ? 'Close' : 'Look at'} page ${i + 1}`); o.onclick = () => { big = p === big ? null : p; thumbs(); }; o.append(m); x.type = 'button'; x.setAttribute('aria-label', `Remove page ${i + 1}`); x.onclick = () => { pile = pile.filter(y => y !== p); waiting = waiting.filter(y => y !== p); thumbs(); state(); }; f.append(o, el('figcaption', '', (N[Math.floor(i / k)]?.name || `Paper ${Math.floor(i / k) + 1}`) + (k > 1 ? `, page ${i % k + 1}` : '')), x); if (p === big) { const r = el('p', 'moves'); for (const [t, by, no] of [['Move earlier', -1, !i], ['Move later', 1, i === pile.length - 1]]) { const b = el('button', 'quiet', t); b.type = 'button'; b.disabled = no; b.onclick = () => shift(p, by); r.append(b); } f.append(r); } return f; }));
 }
 $('photos').onchange = e => { const f = [...e.target.files]; e.target.value = ''; add(f); };
 $('drop').ondragover = e => { e.preventDefault(); $('drop').classList.add('over'); }; $('drop').ondragleave = () => $('drop').classList.remove('over'); $('drop').ondrop = e => { e.preventDefault(); $('drop').classList.remove('over'); add(e.dataTransfer.files); };
@@ -205,5 +208,6 @@ async function shelves() {
   $('shelfList').replaceChildren(...l.map(x => { const li = el('li'), o = el('button', 'quiet', x.label), d = el('button', 'quiet', 'Delete'); o.onclick = async () => { const k = await safe(keep.get(x.id)); if (!k) return; kept = { id: x.id, label: x.label }; $('take').close(); setClass(k.data, `"${x.label}", kept on this device.`); }; d.onclick = async () => { if (d.dataset.sure) { await safe(keep.drop(x.id)); if (kept?.id === x.id) { kept = null; $('forget').hidden = true; } shelves(); } else { d.dataset.sure = 1; d.textContent = 'Delete for good?'; } }; li.append(o, el('small', '', many(x.papers, 'student')), d); return li; }));
 }
 $('forget').onclick = async () => { const b = $('forget'); if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Delete for good?'; return; } delete b.dataset.sure; b.textContent = 'Delete this class from this device'; await safe(keep.drop(kept.id)); kept = null; sample('paper'); };
+for (const t of ['dragover', 'drop']) addEventListener(t, e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) e.preventDefault(); });
 addEventListener('beforeunload', e => { if (pile.length || (c?.log.length && !data.sample && !kept)) e.preventDefault(); });
 tab('photo'); state(); sample('paper');

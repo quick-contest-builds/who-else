@@ -37,7 +37,7 @@
           <fieldset class="marks"><legend>The point is worth</legend>
             <span class="stepper"><button type="button" id="less" aria-label="Less">&minus;</button><output id="to">+1</output><button type="button" id="more" aria-label="More">+</button></span>
           </fieldset>
-          <label id="maxBox" hidden>Full marks<input id="max" type="number" min="0.5" step="0.5" inputmode="decimal"></label>
+          <label id="maxBox" hidden>Full marks<input id="max" type="number" min="0" step="any" inputmode="decimal"></label>
         </div>
         <label>What did they get right? <small>One plain sentence, in your own words.</small><textarea id="point" rows="2" maxlength="300" required></textarea></label>
         <button class="go" id="find">Find who else</button>
@@ -73,6 +73,7 @@
         <ol id="list"></ol>
         <div class="acts"><button class="go" id="marks">Copy the new marks</button><button id="copy">Copy a note for each student</button><button id="save">Save as a spreadsheet</button></div>
         <p class="small" id="said" role="status"></p>
+        <textarea id="byHand" rows="6" readonly hidden aria-label="The text to copy"></textarea>
         <p class="links"><button class="quiet" id="again">Correct another mark</button><button class="quiet" id="back">Glance at the rest</button></p>
       </div>
     </section>
@@ -114,6 +115,7 @@
     <label class="drop" id="drop"><b>Add photos or a PDF</b><span>Choose them all at once, or drop them here</span><input type="file" id="photos" accept="image/*,application/pdf,.pdf" multiple></label>
     <p class="state" id="state" role="status"></p><progress id="pileBar" max="1" value="0" hidden></progress>
     <div class="thumbs" id="thumbs"></div>
+    <button type="button" class="quiet" id="flip" hidden>Reverse the order, if the scanner started from the last paper</button>
     <div class="pair">
       <label>Pages for each student<select id="each"><option>1</option><option>2</option><option>3</option><option>4</option><option>6</option><option>8</option></select></label>
       <label>Question <small>If you like</small><input id="title" maxlength="200"></label>
