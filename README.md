@@ -4,7 +4,7 @@
 
 <p align="center"><b>One student asks about a mark, and the teacher puts it right.<br>Who Else? finds everyone who wrote the same thing and never asked, even in handwriting.</b></p>
 
-<p align="center"><a href="https://quick-contest-builds.github.io/who-else/"><b>Open the app</b></a> &nbsp;·&nbsp; <a href="docs/demo.mp4"><b>Watch the video</b></a> &nbsp;·&nbsp; <a href="#does-it-work"><b>See the test</b></a></p>
+<p align="center"><a href="https://quick-contest-builds.github.io/who-else/"><b>Open the app</b></a> &nbsp;·&nbsp; <a href="docs/demo.mp4"><b>Watch the video</b></a> &nbsp;·&nbsp; <a href="docs/slides.pdf"><b>See the slides</b></a> &nbsp;·&nbsp; <a href="#does-it-work"><b>See the test</b></a></p>
 
 - **It reads real papers.** Photos from a phone or a scanned PDF, as well as typed answers.
 - **Nobody is skipped.** The closest answers come first, then everyone left at a glance. Papers it can't read well come up first, so untidy writing costs no one a mark.
